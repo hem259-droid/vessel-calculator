@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Vessel shop calculator</title>
+<meta name="claude:search" content="Phone calculator for pressure vessel fabrication shops: plate bevel marking, shell rolling, circumference, weld edge opening, one-degree value, arc and chord length, weld weight, nozzle tilt, orientation, preheat, and size tables for blind flanges, pipe and butt-weld fittings. English and Hindi, mm and inch, with a live drawing on a primer-red band.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#8a2f24"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vessel calc">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17100f);--ink:light-dark(#1e1a19,#f6eeec);--mute:light-dark(#5e5451,#c2b1ad);--line:light-dark(#cfc6c3,#54413d);--field:light-dark(#f5f2f1,#261b19);--red:light-dark(#8a2f24,#64211a);--deep:light-dark(#6d2219,#481611);--chalk:#fff;--hit:#ffe04d;--ok:light-dark(#116b3a,#7fdca4);--bad:light-dark(#b3160c,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+main :focus-visible{outline-color:var(--red)}
+[hidden]{display:none!important}
+.in{max-width:1080px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:var(--chalk)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-block:14px 10px}
+h1{font-size:26px;line-height:1.1;margin:0;flex:1 1 200px}
+.sw{display:flex;gap:8px}
+.sw button{min-height:44px;padding:0 14px;border:1.5px solid #fff9;border-radius:6px;background:none;cursor:pointer}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+nav button{min-height:48px;padding:4px 6px;border:0;border-radius:6px;background:var(--deep);color:#fff;font-weight:600;line-height:1.15;font-size:15px;cursor:pointer}
+nav button[aria-current=true]{background:#fff;color:#6d2219}
+.show{display:grid;gap:4px 32px;padding-block:12px 18px;align-items:center}
+#pic svg{display:block;width:100%;max-width:440px;margin:auto}
+#pic text{fill:#fff;font-size:14px;font-family:inherit}
+#pic .y{fill:var(--hit);font-weight:700}
+#ans p{margin:0;font-size:17px}
+#ans strong{display:block;color:var(--hit);font-size:clamp(34px,10vw,54px);line-height:1.1}
+#ans small{display:block;font-size:15px}
+#menu{width:100%;min-height:50px;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:6px;background:#fff;color:#6d2219;font-weight:700;font-size:18px;padding:0 14px;cursor:pointer}
+#menu span{font-size:15px;font-weight:600}
+nav{margin-top:6px}
+@media(max-width:679px){nav:not(.open){display:none}}
+@media(min-width:680px){#menu{display:none}nav{grid-template-columns:repeat(5,minmax(0,1fr))}.show{grid-template-columns:1.1fr 1fr}}
+</style>
+<header><div class="in">
+<div class="top"><h1 id="title">Vessel shop calculator</h1><div class="sw"><button id="lang" type="button">हिन्दी</button><button id="unit" type="button">inch</button></div></div>
+<button id="menu" type="button" aria-controls="tabs"></button><nav id="tabs"></nav>
+<div class="show"><div id="pic"></div><div id="ans" aria-live="polite"></div></div>
+</div></header>
+<style>
+main{display:grid;gap:26px 40px;padding-block:22px 40px}
+@media(min-width:680px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+h2{font-size:21px;margin:0 0 10px;line-height:1.2}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+label{display:block;font-size:15px;line-height:1.25}
+.box{display:flex;margin-top:4px;border:1.5px solid var(--line);border-radius:6px;background:var(--field)}
+.box:focus-within{border-color:var(--red)}
+.box input,.box select{flex:1;width:100%;min-height:46px;border:0;background:none;padding:0 10px;font-size:18px;outline:0}
+.box select option{background:var(--bg)}
+.box i{font-style:normal;align-self:center;padding-right:10px;color:var(--mute);font-size:14px}
+.wide{grid-column:1/-1}
+.bad{border-color:var(--bad)}
+.n{display:grid;grid-template-columns:1fr 1fr 48px;gap:8px;align-items:end;grid-column:1/-1}
+.btn{min-height:46px;border:1.5px solid var(--line);border-radius:6px;background:none;padding:0 16px;font-weight:600;cursor:pointer}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+dt{line-height:1.25}dd{margin:0;text-align:right;font-weight:700;font-size:19px;line-height:1.2;flex:none;max-width:60%}
+dd small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:14px}
+th{text-align:right;font-weight:600;line-height:1.2;vertical-align:bottom;color:var(--mute);font-size:14px}
+td{text-align:right;font-weight:600;line-height:1.25}
+th,td{padding:8px 0 8px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+td:last-child{white-space:nowrap}th:first-child{overflow-wrap:normal}
+@media(max-width:480px){th,td{padding-left:5px;font-size:14px}th{font-size:13px}}
+td small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.note{margin:14px 0 0;color:var(--mute);font-size:15px}
+.dir{margin:16px 0;padding:12px 14px;background:var(--field);border-radius:6px}
+.dir p{margin:0 0 6px}.dir p:last-child{margin:0}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#msg{min-height:24px;margin:8px 0 0;font-size:15px}
+</style>
+<main class="in"><section><h2 id="h-in"></h2><p class="note" id="eg" style="margin:0 0 12px"></p><form id="form" class="f"></form></section>
+<section><h2 id="h-out"></h2><div id="out"></div><div class="act"><button class="btn" id="copy" type="button"></button><button class="btn" id="reset" type="button"></button></div><p id="msg" role="status"></p><p class="note" id="ver"></p></section></main>
+<script id="calc">
+// Blind: class > NPS > [OD, raised face dia, thickness, holes, hole dia, bolt circle] in inches (ASME B16.5).
+// 150 and 300 thickness includes the 0.06 in raised face; 600 and above excludes the 0.25 in raised face.
+// Pipe: NPS > [OD mm, {schedule: wall mm}] (B36.10M, S schedules B36.19M).
+// Fit: NPS > [LR 90 A, LR 45 B, SR 90 A, tee C=M, cap E, wall limit for E, cap E1] mm; redH = reducer length (B16.9).
+const TAB={"blind":{"150":{"1/2":[3.5,1.375,0.4375,4.0,0.625,2.375],"3/4":[3.875,1.6875,0.5,4.0,0.625,2.75],"1":[4.25,2.0,0.5625,4.0,0.625,3.125],"1 1/4":[4.625,2.5,0.625,4.0,0.625,3.5],"1 1/2":[5.0,2.875,0.6875,4.0,0.625,3.875],"2":[6.0,3.625,0.75,4.0,0.75,4.75],"2 1/2":[7.0,4.125,0.875,4.0,0.75,5.5],"3":[7.5,5.0,0.9375,4.0,0.75,6.0],"3 1/2":[8.5,5.5,0.9375,8.0,0.75,7.0],"4":[9.0,6.1875,0.9375,8.0,0.75,7.5],"5":[10.0,7.3125,0.9375,8.0,0.875,8.5],"6":[11.0,8.5,1.0,8.0,0.875,9.5],"8":[13.5,10.625,1.125,8.0,0.875,11.75],"10":[16.0,12.75,1.1875,12.0,1.0,14.25],"12":[19.0,15.0,1.25,12.0,1.0,17.0],"14":[21.0,16.25,1.375,12.0,1.125,18.75],"16":[23.5,18.5,1.4375,16.0,1.125,21.25],"18":[25.0,21.0,1.5625,16.0,1.25,22.75],"20":[27.5,23.0,1.6875,20.0,1.25,25.0],"24":[32.0,27.25,1.875,20.0,1.375,29.5]},"300":{"1/2":[3.75,1.375,0.5625,4.0,0.625,2.625],"3/4":[4.625,1.6875,0.625,4.0,0.75,3.25],"1":[4.875,2.0,0.6875,4.0,0.75,3.5],"1 1/4":[5.25,2.5,0.75,4.0,0.75,3.875],"1 1/2":[6.125,2.875,0.8125,4.0,0.875,4.5],"2":[6.5,3.625,0.875,8.0,0.75,5.0],"2 1/2":[7.5,4.125,1.0,8.0,0.875,5.875],"3":[8.25,5.0,1.125,8.0,0.875,6.625],"3 1/2":[9.0,5.5,1.1875,8.0,0.875,7.25],"4":[10.0,6.1875,1.25,8.0,0.875,7.875],"5":[11.0,7.3125,1.375,8.0,0.875,9.25],"6":[12.5,8.5,1.4375,12.0,0.875,10.625],"8":[15.0,10.625,1.625,12.0,1.0,13.0],"10":[17.5,12.75,1.875,16.0,1.125,15.25],"12":[20.5,15.0,2.0,16.0,1.25,17.75],"14":[23.0,16.25,2.125,20.0,1.25,20.25],"16":[25.5,18.5,2.25,20.0,1.375,22.5],"18":[28.0,21.0,2.375,24.0,1.375,24.75],"20":[30.5,23.0,2.5,24.0,1.375,27.0],"24":[36.0,27.25,2.75,24.0,1.625,32.0]},"600":{"1/2":[3.75,1.375,0.5625,4.0,0.625,2.625],"3/4":[4.625,1.6875,0.625,4.0,0.75,3.25],"1":[4.875,2.0,0.6875,4.0,0.75,3.5],"1 1/4":[5.25,2.5,0.8125,4.0,0.75,3.875],"1 1/2":[6.125,2.875,0.875,4.0,0.875,4.5],"2":[6.5,3.625,1.0,8.0,0.75,5.0],"2 1/2":[7.5,4.125,1.125,8.0,0.875,5.875],"3":[8.25,5.0,1.25,8.0,0.875,6.625],"3 1/2":[9.0,5.5,1.375,8.0,1.0,7.25],"4":[10.75,6.1875,1.5,8.0,1.0,8.5],"5":[13.0,7.3125,1.75,8.0,1.125,10.5],"6":[14.0,8.5,1.875,12.0,1.125,11.5],"8":[16.5,10.625,2.1875,12.0,1.25,13.75],"10":[20.0,12.75,2.5,16.0,1.375,17.0],"12":[22.0,15.0,2.625,20.0,1.375,19.25],"14":[23.75,16.25,2.75,20.0,1.5,20.75],"16":[27.0,18.5,3.0,20.0,1.625,23.75],"18":[29.25,21.0,3.25,20.0,1.75,25.75],"20":[32.0,23.0,3.5,24.0,1.75,28.5],"24":[37.0,27.25,4.0,24.0,2.0,33.0]},"900":{"1/2":[4.75,1.375,0.875,4.0,0.875,3.25],"3/4":[5.125,1.6875,1.0,4.0,0.875,3.5],"1":[5.875,2.0,1.125,4.0,1.0,4.0],"1 1/4":[6.25,2.5,1.125,4.0,1.0,4.375],"1 1/2":[7.0,2.875,1.25,4.0,1.125,4.875],"2":[8.5,3.625,1.5,8.0,1.0,6.5],"2 1/2":[9.625,4.125,1.625,8.0,1.125,7.5],"3":[9.5,5.0,1.5,8.0,1.0,7.5],"4":[11.5,6.1875,1.75,8.0,1.25,9.25],"5":[13.75,7.3125,2.0,8.0,1.375,11.0],"6":[15.0,8.5,2.1875,12.0,1.25,12.5],"8":[18.5,10.625,2.5,12.0,1.5,15.5],"10":[21.5,12.75,2.75,16.0,1.5,18.5],"12":[24.0,15.0,3.125,20.0,1.5,21.0],"14":[25.25,16.25,3.375,20.0,1.625,22.0],"16":[27.75,18.5,3.5,20.0,1.75,24.25],"18":[31.0,21.0,4.0,20.0,2.0,27.0],"20":[33.75,23.0,4.25,20.0,2.125,29.5],"24":[41.0,27.25,5.5,20.0,2.625,35.5]},"1500":{"1/2":[4.75,1.375,0.875,4.0,0.875,3.25],"3/4":[5.125,1.6875,1.0,4.0,0.875,3.5],"1":[5.875,2.0,1.125,4.0,1.0,4.0],"1 1/4":[6.25,2.5,1.125,4.0,1.0,4.375],"1 1/2":[7.0,2.875,1.25,4.0,1.125,4.875],"2":[8.5,3.625,1.5,8.0,1.0,6.5],"2 1/2":[9.625,4.125,1.625,8.0,1.125,7.5],"3":[10.5,5.0,1.875,8.0,1.25,8.0],"4":[12.25,6.1875,2.125,8.0,1.375,9.5],"5":[14.75,7.3125,2.875,8.0,1.625,11.5],"6":[15.5,8.5,3.25,12.0,1.5,12.5],"8":[19.0,10.625,3.625,12.0,1.75,15.5],"10":[23.0,12.75,4.25,12.0,2.0,19.0],"12":[26.5,15.0,4.875,16.0,2.125,22.5],"14":[29.5,16.25,5.25,16.0,2.375,25.0],"16":[32.5,18.5,5.75,16.0,2.625,27.75],"18":[36.0,21.0,6.375,16.0,2.875,30.5],"20":[38.75,23.0,7.0,16.0,3.125,32.75],"24":[46.0,27.25,8.0,16.0,3.625,39.0]},"2500":{"1/2":[5.25,1.375,1.1875,4.0,0.875,3.5],"3/4":[5.5,1.6875,1.25,4.0,0.875,3.75],"1":[6.25,2.0,1.375,4.0,1.0,4.25],"1 1/4":[7.25,2.5,1.5,4.0,1.125,5.125],"1 1/2":[8.0,2.875,1.75,4.0,1.25,5.75],"2":[9.25,3.625,2.0,8.0,1.125,6.75],"2 1/2":[10.5,4.125,2.25,8.0,1.25,7.75],"3":[12.0,5.0,2.625,8.0,1.375,9.0],"4":[14.0,6.1875,3.0,8.0,1.625,10.75],"5":[16.5,7.3125,3.625,8.0,1.875,12.75],"6":[19.0,8.5,4.25,8.0,2.125,14.5],"8":[21.75,10.625,5.0,12.0,2.125,17.25],"10":[26.5,12.75,6.5,12.0,2.625,21.25],"12":[30.0,15.0,7.25,12.0,2.875,24.375]}},"pipe":{"1/2":[21.3,{"10":2.11,"30":2.41,"40":2.77,"80":3.73,"160":4.78,"STD":2.77,"XS":3.73,"XXS":7.47,"5S":1.65,"10S":2.11,"40S":2.77,"80S":3.73}],"3/4":[26.7,{"10":2.11,"30":2.41,"40":2.87,"80":3.91,"160":5.56,"STD":2.87,"XS":3.91,"XXS":7.82,"5S":1.65,"10S":2.11,"40S":2.87,"80S":3.91}],"1":[33.4,{"10":2.77,"30":2.9,"40":3.38,"80":4.55,"160":6.35,"STD":3.38,"XS":4.55,"XXS":9.09,"5S":1.65,"10S":2.77,"40S":3.38,"80S":4.55}],"1 1/4":[42.2,{"10":2.77,"30":2.97,"40":3.56,"80":4.85,"160":6.35,"STD":3.56,"XS":4.85,"XXS":9.7,"5S":1.65,"10S":2.77,"40S":3.56,"80S":4.85}],"1 1/2":[48.3,{"10":2.77,"30":3.18,"40":3.68,"80":5.08,"160":7.14,"STD":3.68,"XS":5.08,"XXS":10.15,"5S":1.65,"10S":2.77,"40S":3.68,"80S":5.08}],"2":[60.3,{"10":2.77,"30":3.18,"40":3.91,"80":5.54,"160":8.74,"STD":3.91,"XS":5.54,"XXS":11.07,"5S":1.65,"10S":2.77,"40S":3.91,"80S":5.54}],"2 1/2":[73,{"10":3.05,"30":4.78,"40":5.16,"80":7.01,"160":9.53,"STD":5.16,"XS":7.01,"XXS":14.02,"5S":2.11,"10S":3.05,"40S":5.16,"80S":7.01}],"3":[88.9,{"10":3.05,"30":4.78,"40":5.49,"80":7.62,"160":11.13,"STD":5.49,"XS":7.62,"XXS":15.24,"5S":2.11,"10S":3.05,"40S":5.49,"80S":7.62}],"3 1/2":[101.6,{"10":3.05,"30":4.78,"40":5.74,"80":8.08,"STD":5.74,"XS":8.08,"5S":2.11,"10S":3.05,"40S":5.74,"80S":8.08}],"4":[114.3,{"10":3.05,"30":4.78,"40":6.02,"80":8.56,"120":11.13,"160":13.49,"STD":6.02,"XS":8.56,"XXS":17.12,"5S":2.11,"10S":3.05,"40S":6.02,"80S":8.56}],"5":[141.3,{"10":3.4,"40":6.55,"80":9.53,"120":12.7,"160":15.88,"STD":6.55,"XS":9.53,"XXS":19.05,"5S":2.77,"10S":3.4,"40S":6.55,"80S":9.53}],"6":[168.3,{"10":3.4,"40":7.11,"80":10.97,"120":14.27,"160":18.26,"STD":7.11,"XS":10.97,"XXS":21.95,"5S":2.77,"10S":3.4,"40S":7.11,"80S":10.97}],"8":[219.1,{"10":3.76,"20":6.35,"30":7.04,"40":8.18,"60":10.31,"80":12.7,"100":15.09,"120":18.26,"140":20.62,"160":23.01,"STD":8.18,"XS":12.7,"XXS":22.23,"5S":2.77,"10S":3.76,"40S":8.18,"80S":12.7}],"10":[273,{"10":4.19,"20":6.35,"30":7.8,"40":9.27,"60":12.7,"80":15.09,"100":18.26,"120":21.44,"140":25.4,"160":28.58,"STD":9.27,"XS":12.7,"XXS":25.4,"5S":3.4,"10S":4.19,"40S":9.27,"80S":12.7}],"12":[323.8,{"10":4.57,"20":6.35,"30":8.38,"40":10.31,"60":14.27,"80":17.48,"100":21.44,"120":25.4,"140":28.58,"160":33.32,"STD":9.53,"XS":12.7,"XXS":25.4,"5S":3.96,"10S":4.57,"40S":9.53,"80S":12.7}],"14":[355.6,{"10":6.35,"20":7.92,"30":9.53,"40":11.13,"60":15.09,"80":19.05,"100":23.83,"120":27.79,"140":31.75,"160":35.71,"STD":9.53,"XS":12.7,"5S":3.96,"10S":4.78,"40S":9.53,"80S":12.7}],"16":[406.4,{"10":6.35,"20":7.92,"30":9.53,"40":12.7,"60":16.66,"80":21.44,"100":26.19,"120":30.96,"140":36.53,"160":40.49,"STD":9.53,"XS":12.7,"5S":4.19,"10S":4.78,"40S":9.53,"80S":12.7}],"18":[457,{"10":6.35,"20":7.92,"30":11.13,"40":14.27,"60":19.05,"80":23.83,"100":29.36,"120":34.93,"140":39.67,"160":45.24,"STD":9.53,"XS":12.7,"5S":4.19,"10S":4.78,"40S":9.53,"80S":12.7}],"20":[508,{"10":6.35,"20":9.53,"30":12.7,"40":15.09,"60":20.62,"80":26.19,"100":32.54,"120":38.1,"140":44.45,"160":50.01,"STD":9.53,"XS":12.7,"5S":4.78,"10S":5.54,"40S":9.53,"80S":12.7}],"22":[559,{"10":6.35,"20":9.53,"30":12.7,"60":22.23,"80":28.58,"100":34.93,"120":41.28,"140":47.63,"160":53.98,"STD":9.53,"XS":12.7,"5S":4.78,"10S":5.54}],"24":[610,{"10":6.35,"20":9.53,"30":14.27,"40":17.48,"60":24.61,"80":30.96,"100":38.89,"120":46.02,"140":52.37,"160":59.54,"STD":9.53,"XS":12.7,"5S":5.54,"10S":6.35,"40S":9.53,"80S":12.7}],"26":[660,{"10":7.92,"20":12.7,"STD":9.53,"XS":12.7}],"28":[711,{"10":7.92,"20":12.7,"30":15.88,"STD":9.53,"XS":12.7}],"30":[762,{"10":7.92,"20":12.7,"30":15.88,"STD":9.53,"XS":12.7,"5S":6.35,"10S":7.92}],"32":[813,{"10":7.92,"20":12.7,"30":15.88,"40":17.48,"STD":9.53,"XS":12.7}],"34":[864,{"10":7.92,"20":12.7,"30":15.88,"40":17.48,"STD":9.53,"XS":12.7}],"36":[914,{"10":7.92,"20":12.7,"30":15.88,"40":19.05,"STD":9.53,"XS":12.7}]},"fit":{"1/2":[38,16,null,25,25,4.57,25],"3/4":[38,19,null,29,25,3.81,25],"1":[38,22,25,38,38,4.57,38],"1 1/4":[48,25,32,48,38,4.83,38],"1 1/2":[57,29,38,57,38,5.08,38],"2":[76,35,51,64,38,5.59,44],"2 1/2":[95,44,64,76,38,7.11,51],"3":[114,51,76,86,51,7.62,64],"3 1/2":[133,57,89,95,64,8.13,76],"4":[152,64,102,105,64,8.64,76],"5":[190,79,127,124,76,9.65,89],"6":[229,95,152,143,89,10.92,102],"8":[305,127,203,178,102,12.7,127],"10":[381,159,254,216,127,12.7,152],"12":[457,190,305,254,152,12.7,178],"14":[533,222,356,279,165,12.7,191],"16":[610,254,406,305,178,12.7,203],"18":[686,286,457,343,203,12.7,229],"20":[762,318,508,381,229,12.7,254],"22":[838,343,559,419,254,12.7,254],"24":[914,381,610,432,267,12.7,305]},"redH":{"3/4":38,"1":51,"1 1/4":51,"1 1/2":64,"2":76,"2 1/2":89,"3":89,"3 1/2":102,"4":102,"5":127,"6":140,"8":152,"10":178,"12":203,"14":330,"16":356,"18":381,"20":508,"22":508,"24":508},"red":{"3/4":["1/2"],"1":["3/4","1/2"],"1 1/4":["1","3/4","1/2"],"1 1/2":["1 1/4","1","3/4","1/2"],"2":["1 1/2","1 1/4","1","3/4"],"2 1/2":["2","1 1/2","1 1/4","1"],"3":["2 1/2","2","1 1/2","1 1/4"],"3 1/2":["3","2 1/2","2","1 1/2","1 1/4"],"4":["3 1/2","3","2 1/2","2","1 1/2"],"5":["4","3 1/2","3","2 1/2","2"],"6":["5","4","3 1/2","3","2 1/2"],"8":["6","5","4","3 1/2"],"10":["8","6","5","4"],"12":["10","8","6","5"],"14":["12","10","8","6"],"16":["14","12","10","8"],"18":["16","14","12","10"],"20":["18","16","14","12"],"22":["20","18","16","14"],"24":["22","20","18","16"]}};
+// Pure formulas. All lengths in mm, angles in degrees, weights in kg.
+const rad=a=>a*Math.PI/180,deg=a=>a*180/Math.PI;
+const Calc={
+ shell(id,t){const od=id+2*t,m=id+t;return{od,m,ci:Math.PI*id,cm:Math.PI*m,co:Math.PI*od,di:Math.PI*id/360,dm:Math.PI*m/360,dout:Math.PI*od/360}},
+ norm(a){return((a%360)+360)%360},
+ nozzle(id,t,a){const s=Calc.shell(id,t),n=Calc.norm(a),q=Math.round(n/90)*90,d=n-q;return{a:n,arcO:n*s.dout,arcI:n*s.di,axis:q%360,off:d*s.dout,offI:d*s.di}},
+ chord(D,a){const r=D/2;return{chord:2*r*Math.sin(rad(a/2)),arc:r*rad(a),rise:r*(1-Math.cos(rad(a/2)))}},
+ angleFromChord(D,c){return 2*deg(Math.asin(c/D))},
+ tilt(D,h){return deg(Math.asin(h/D))},
+ head(type,id,t,sf){const a=id/2+t/2,ri=id/2;let A,V,depth;
+  if(type==='hemi'){A=2*Math.PI*a*a;V=2/3*Math.PI*ri**3;depth=ri}
+  else{const b=id/4+t/2,e=Math.sqrt(1-(b*b)/(a*a));A=Math.PI*a*a*(1+(1-e*e)/e*Math.atanh(e));V=2/3*Math.PI*ri*ri*id/4;depth=id/4}
+  A+=2*Math.PI*a*sf;V+=Math.PI*ri*ri*sf;return{area:A,blank:Math.sqrt(4*A/Math.PI),vol:V,depth:depth+sf}},
+ sides(j,t,face,ang,dout,angi){const D=t-face;return j==='single'?[{d:D,a:ang}]:j==='double'?[{d:D/2,a:ang},{d:D/2,a:ang}]:[{d:dout,a:ang},{d:D-dout,a:angi}]},
+ setback(x){return x.d*Math.tan(rad(x.a/2))},
+ opening(x,gap){return gap+2*Calc.setback(x)},
+ groove(t,gap,cap,sd){return gap*t+sd.reduce((q,x)=>q+x.d*Calc.setback(x)+2/3*Calc.opening(x,gap)*cap,0)},
+ angleFromOpening(d,gap,m){return 2*deg(Math.atan((m-gap)/2/d))},
+ elong(id,t){return 50*t/((id+t)/2)},
+ pipeKg(od,t){return Math.PI*(od-t)*t*7850/1e6},
+ blindKg(od,rf,te,h,n,hole){return Math.PI/4*(od*od*te+rf*rf*h-n*hole*hole*te)*7850/1e9},
+ heat(v,a,s){return v*a*60/(s*1000)},
+ ce(c,mn,cr,mo,v,ni,cu){return c+mn/6+(cr+mo+v)/5+(ni+cu)/15},
+ // ASME VIII-1 Nonmandatory Appendix R guide values, deg C
+ preheat(p,t,c,uts){
+  if(p==='1')return c>.30&&t>25?79:10;
+  if(p==='3')return uts>485||t>16?79:10;
+  if(p==='4')return uts>415||t>13?121:10;
+  if(p==='5A')return uts>415?204:149;
+  return null}
+};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const DEF={tab:'bevel',lang:0,inch:0,id:3000,t:40,tape:'',noz:[{n:'N1',a:0},{n:'N2',a:45},{n:'M1',a:135},{n:'N3',a:250}],back:'',
+ cm:'angle',ca:60,cn:8,carc:1000,cch:900,fd:600,fh:3,fa:.5,
+ deg:10,a1:0,a2:60,dmax:'',dmin:'',dout:25,angi:60,open:'',bc:'150',bn:'10',pn:'10',ps:'40',ft:'lr90',fn:'6',f2:'4',
+ w:2500,n:4,mat:'7850',ht:'2to1',tk:40,sf:50,allow:0,
+ j:'double',ang:60,gap:3,face:2,cap:2,seam:'circ',ln:2500,qty:1,eff:65,proc:'SMAW',V:26,A:170,sp:180,
+ p:'1',uts:485,C:.2,Mn:1.2,Cr:0,Mo:0,Va:0,Ni:0,Cu:0};
+let S=structuredClone(DEF);
+const T=(e,h)=>S.lang?h:e;
+const tabs=[['bevel','Plate bevel marking','प्लेट बेवल मार्किंग'],['roll','Shell rolling','शेल रोलिंग'],['shell','Circum\u00adference','सर्कमफ्रेंस'],['wep','WEP opening','WEP ओपनिंग'],['deg','1° value','1° वैल्यू'],['arc','Arc length','आर्क लंबाई'],['chord','Chord length','कॉर्ड लंबाई'],['weld','Weld kg','वेल्ड किलो'],['tilt','Nozzle tilt','नोज़ल टिल्ट'],['blind','Blind flange','ब्लाइंड फ्लैंज'],['pipe','Pipe size','पाइप साइज़'],['fit','Pipe fittings','पाइप फिटिंग'],['ori','Orientation','ओरिएंटेशन'],['plate','Plate & weight','प्लेट और वजन'],['heat','Heat input & preheat','हीट इनपुट और प्रीहीट']];
+// numbers
+const num=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U=()=>S.inch?'in':'mm';
+const L=(mm,d)=>S.inch?num(mm/25.4,d>1?4:3):num(mm,d??1);
+const frac=mm=>{let n=Math.round(Math.abs(mm)/25.4*16),w=Math.floor(n/16),r=n%16,q=16;while(r&&r%2===0){r/=2;q/=2}return(mm<0&&n?'−':'')+(w||!r?w:'')+(r?(w?' ':'')+r+'/'+q:'')+'"'};
+const len=(mm,d)=>L(mm,d)+' '+U();
+const tapeS=mm=>S.inch?'≈ '+frac(mm):'';
+const kg=k=>S.inch?num(k*2.2046226,k<50?1:0)+' lb':num(k,k<100?1:0)+' kg';
+const temp=c=>S.inch?num(Math.round(c*9/5+32),0)+' °F':c+' °C';
+const D1=a=>num(a,Math.abs(a-Math.round(a))<1e-9?0:2)+'°';
+// inputs
+const nps=q=>q.replace(' ','-')+'"',DNs={'1/2':15,'3/4':20,'1 1/4':32,'1 1/2':40,'2 1/2':65,'3 1/2':90,'1':25,'3':80},dn=q=>'DN '+(DNs[q]||Math.round(+q*25)),szs=o=>Object.keys(o).sort((a,b)=>inch(a)-inch(b)).map(q=>[q,nps(q)+' ('+dn(q)+')']);
+const inch=q=>q.split(' ').reduce((a,x)=>{const[u,v]=x.split('/');return a+(v?u/v:+u)},0);
+const F={
+ deg:['How many degrees?','कितनी डिग्री?','deg','zero','wide'],a1:['From angle','शुरू का एंगल','deg','zero'],a2:['To angle (clockwise)','आखिरी एंगल (क्लॉकवाइज़)','deg','zero'],
+ dmax:['Largest ID measured (optional)','नापा सबसे बड़ा ID (वैकल्पिक)','len','opt'],dmin:['Smallest ID measured (optional)','नापा सबसे छोटा ID (वैकल्पिक)','len','opt'],
+ dout:['Outside groove depth','बाहर ग्रूव की गहराई','len'],angi:['Inside groove angle (total)','अंदर ग्रूव एंगल (कुल)','deg'],
+ open:['Outside opening measured (optional)','बाहर नापी ओपनिंग (वैकल्पिक)','len','opt','wide'],
+ bc:['Class','क्लास',Object.keys(TAB.blind).map(c=>[c,'Class '+c])],bn:['Size','साइज़',()=>szs(TAB.blind[S.bc])],
+ pn:['Size','साइज़',()=>szs(TAB.pipe)],ps:['Schedule','शेड्यूल',()=>Object.entries(TAB.pipe[S.pn][1]).sort((a,b)=>a[1]-b[1]).map(([k,w])=>[k,(/^\d+S?$/.test(k)?'Sch ':'')+k+' · '+L(w,S.inch?1:2)])],
+ ft:['Fitting','फिटिंग',[['lr90','90° elbow, long radius','90° एल्बो, लॉन्ग रेडियस'],['lr45','45° elbow, long radius','45° एल्बो, लॉन्ग रेडियस'],['sr90','90° elbow, short radius','90° एल्बो, शॉर्ट रेडियस'],['tee','Equal tee','इक्वल टी'],['red','Reducer','रिड्यूसर'],['cap','Cap','कैप']],0,'wide'],
+ fn:['Size','साइज़',()=>szs(TAB.fit).filter(z=>!(S.ft==='sr90'&&!TAB.fit[z[0]][2]||S.ft==='red'&&!TAB.red[z[0]]))],f2:['Small end','छोटा सिरा',()=>(TAB.red[S.fn]||[]).map(q=>[q,nps(q)+' ('+dn(q)+')'])],
+ id:['Shell inside diameter (ID)','शेल अंदर का डायमीटर (ID)','len'],t:['Plate thickness','प्लेट की मोटाई','len'],
+ tape:['Tape reading outside the shell (optional)','शेल के बाहर टेप रीडिंग (वैकल्पिक)','len','opt','wide'],
+ back:['Arc measured on OD: find the angle (optional)','OD पर नापा आर्क: एंगल निकालें (वैकल्पिक)','len','opt','wide'],
+ cm:['What do you know?','आपको क्या पता है?',[['angle','Angle','एंगल'],['parts','Number of equal parts','बराबर भागों की संख्या'],['arc','Arc length on OD','OD पर आर्क लंबाई'],['chord','Chord on ID (template)','ID पर कॉर्ड (टेम्पलेट)']],0,'wide'],
+ ca:['Angle','एंगल','deg'],cn:['Equal parts','बराबर भाग','int'],carc:['Arc length on OD','OD पर आर्क लंबाई','len'],cch:['Template chord on ID','ID पर टेम्पलेट कॉर्ड','len'],
+ fd:['Flange face width measured (usually flange OD)','फ्लैंज फेस की नापी चौड़ाई (आमतौर पर फ्लैंज OD)','len',0,'wide'],fh:['Height difference, edge to edge','दोनों किनारों की ऊंचाई का फर्क','len','zero'],fa:['Allowed tilt (from your drawing)','अनुमत टिल्ट (अपने ड्रॉइंग से)','deg'],
+ w:['One course width','एक शेल कोर्स की चौड़ाई','len'],n:['Number of courses','शेल कोर्स की संख्या','int'],
+ allow:['Extra on plate length','प्लेट लंबाई में एक्स्ट्रा','len','zero'],
+ mat:['Material','मटेरियल',[['7850','Carbon / low-alloy (7850)','कार्बन / लो-अलॉय (7850)'],['8000','Stainless (8000)','स्टेनलेस (8000)']],0,'wide'],
+ ht:['Dished ends (2 nos)','डिश एंड (2 नग)',[['2to1','2:1 ellipsoidal','2:1 एलिप्सॉइडल'],['hemi','Hemispherical','हेमिस्फेरिकल'],['none','No dished ends','डिश एंड नहीं']],0,'wide'],
+ tk:['Dished end thickness','डिश एंड की मोटाई','len'],sf:['Straight face','स्ट्रेट फेस','len','zero'],
+ j:['Joint','जॉइंट',[['single','Single V','सिंगल V'],['double','Double V (equal)','डबल V (बराबर)'],['uneq','Double V (unequal)','डबल V (असमान)']],0,'wide'],
+ ang:['Groove angle (total)','ग्रूव एंगल (कुल)','deg'],gap:['Root gap','रूट गैप','len','zero'],face:['Root face','रूट फेस','len','zero'],cap:['Cap height','कैप की ऊंचाई','len','zero'],
+ seam:['Seam','सीम',[['circ','Circ seam','सर्क सीम'],['long','Long seam / other','लॉन्ग सीम / अन्य']]],ln:['Seam length','सीम की लंबाई','len'],qty:['Number of seams','सीम की संख्या','int'],
+ proc:['Process','प्रोसेस',[['SMAW','SMAW'],['SAW','SAW'],['FCAW','FCAW'],['GTAW','GTAW']]],eff:['Deposit efficiency','डिपॉज़िट एफिशिएंसी','%'],
+ V:['Voltage','वोल्टेज','V'],A:['Current','करंट','A'],sp:['Travel speed','ट्रैवल स्पीड','spd'],
+ p:['Material P-No.','मटेरियल P-No.',[['1','P-No. 1 carbon steel','P-No. 1 कार्बन स्टील'],['3','P-No. 3','P-No. 3'],['4','P-No. 4 (1¼Cr-½Mo)','P-No. 4 (1¼Cr-½Mo)'],['5A','P-No. 5A (2¼Cr-1Mo)','P-No. 5A (2¼Cr-1Mo)'],['8','P-No. 8 stainless','P-No. 8 स्टेनलेस']],0,'wide'],
+ uts:['Minimum tensile strength','न्यूनतम टेन्साइल स्ट्रेंथ','MPa'],
+ C:['C','C','%','zero'],Mn:['Mn','Mn','%','zero'],Cr:['Cr','Cr','%','zero'],Mo:['Mo','Mo','%','zero'],Va:['V','V','%','zero'],Ni:['Ni','Ni','%','zero'],Cu:['Cu','Cu','%','zero']};
+const conv=k=>S.inch&&(F[k][2]==='len'||F[k][2]==='spd')?25.4:1;
+const unit=k=>({len:U(),deg:'°',int:'',spd:S.inch?'in/min':'mm/min'})[F[k][2]]??F[k][2];
+const show=k=>typeof S[k]==='number'?String(+(S[k]/conv(k)).toFixed(S.inch?4:3)):S[k];
+const parse=s=>{s=String(s).trim().replace(/\s/g,'');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');return/^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const good=k=>{const v=S[k],o=F[k][3];if(v===''&&o==='opt')return true;return typeof v==='number'&&(o==='zero'?v>=0:v>0)&&(F[k][2]!=='int'||Number.isInteger(v))};
+const sel=k=>typeof F[k][2]!=='string',opts=k=>typeof F[k][2]==='function'?F[k][2]():F[k][2],joint=()=>['t','j','ang',...(S.j==='uneq'?['dout','angi']:[]),'gap','face'];
+const list={bevel:()=>['t','j','ang',...(S.j==='uneq'?['dout','angi']:[]),'face'],roll:()=>['id','t','allow','cch','dmax','dmin'],wep:()=>[...joint(),'open'],deg:()=>['id','t','deg'],arc:()=>['id','t','a1','a2','back'],blind:()=>['bc','bn'],pipe:()=>['pn','ps'],fit:()=>['ft','fn',...(S.ft==='red'?['f2']:[])],heat:()=>['t','V','A','sp','#p','p',...(S.p==='8'?[]:['uts','C','Mn','Cr','Mo','Va','Ni','Cu'])],
+ shell:()=>['id','t','tape'],ori:()=>['id','t','noz'],chord:()=>['id','t','cm',{angle:'ca',parts:'cn',arc:'carc',chord:'cch'}[S.cm]],tilt:()=>['fd','fh','fa'],
+ plate:()=>['id','t','w','n','allow','mat','ht',...(S.ht==='none'?[]:S.ht==='hemi'?['tk','sf']:['tk','sf'])],
+ weld:()=>['id',...joint(),'cap','seam',...(S.seam==='long'?['ln']:[]),'qty','proc','eff']};
+function field(k){
+ if(k==='#p')return`<h2 class="wide" style="margin:12px 0 0">${T('Preheat and carbon equivalent','प्रीहीट और कार्बन इक्विवेलेंट')}</h2>`;
+ if(k==='noz')return S.noz.map((z,i)=>`<div class="n"><label>${T('Nozzle','नोज़ल')}<span class="box"><input id="nn${i}" value="${esc(z.n)}" maxlength="10" autocomplete="off"></span></label><label>${T('Angle','एंगल')}<span class="box"><input id="na${i}" inputmode="decimal" value="${esc(z.a)}" autocomplete="off"><i>°</i></span></label><button class="btn" style="padding:0" type="button" data-del="${i}" aria-label="${T('Remove','हटाएं')} ${esc(z.n)}">✕</button></div>`).join('')+`<button class="btn wide" type="button" id="add">${T('Add nozzle','नोज़ल जोड़ें')}</button>`;
+ const f=F[k],lab=f[S.lang],c=f[4]||'';
+ if(sel(k))return`<label class="${c}">${lab}<span class="box"><select id="f-${k}">${opts(k).map(o=>`<option value="${o[0]}"${S[k]===o[0]?' selected':''}>${o[1+S.lang]||o[1]}</option>`).join('')}</select></span></label>`;
+ return`<label class="${c}">${lab}<span class="box"><input id="f-${k}" inputmode="decimal" autocomplete="off" value="${esc(show(k))}"><i>${unit(k)}</i></span></label>`}
+// drawing
+const cx=180,cy=122,R=92,r=78,pt=(a,q)=>[cx+q*Math.sin(rad(a)),cy-q*Math.cos(rad(a))].map(v=>v.toFixed(1)).join(' ');
+const svg=(b,l)=>`<svg viewBox="0 0 360 246" role="img" aria-label="${l}">${b}</svg>`;
+const ln=(x1,y1,x2,y2,c='#fff',w=1.5,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
+const tx=(x,y,s,c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${s}</text>`;
+const Y='var(--hit)';
+const ring=()=>`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="#ffffff40" stroke-width="${R-r}"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" stroke-width="2"/>`;
+const axes=()=>ln(cx,cy-R-6,cx,cy+R+6,'#ffffff80',1,'9 3 2 3')+ln(cx-R-6,cy,cx+R+6,cy,'#ffffff80',1,'9 3 2 3')+tx(cx,14,'0°')+tx(cx+R+12,cy+5,'90°','','start')+tx(cx,cy+R+22,'180°')+tx(cx-R-12,cy+5,'270°','','end');
+const arcP=(a,b,q)=>b-a>=359.99?`<circle cx="${cx}" cy="${cy}" r="${q}" fill="none" stroke="${Y}" stroke-width="5"/>`:`<path d="M${pt(a,q)}A${q} ${q} 0 ${b-a>180?1:0} 1 ${pt(b,q)}" fill="none" stroke="${Y}" stroke-width="5"/>`;
+const row=(l,v,s='',c='')=>[l,v,s,c];
+const rows=a=>'<dl>'+a.map(([l,v,s,c])=>`<div><dt>${l}</dt><dd class="${c||''}">${v}${s?`<small>${s}</small>`:''}</dd></div>`).join('')+'</dl>';
+const note=s=>`<p class="note">${s}</p>`;
+const fail=(m)=>{throw{m}};
+const odIn=q=>({'1/2':.84,'3/4':1.05,'1':1.315,'1 1/4':1.66,'1 1/2':1.9,'2':2.375,'2 1/2':2.875,'3':3.5,'3 1/2':4,'4':4.5,'5':5.563,'6':6.625,'8':8.625,'10':10.75,'12':12.75})[q]||+q;
+const sides=()=>{if(S.face>=S.t)fail(T('Root face must be smaller than the thickness.','रूट फेस मोटाई से कम होना चाहिए।'));if(S.ang>=170||S.j==='uneq'&&S.angi>=170)fail(T('Groove angle is too large.','ग्रूव एंगल बहुत बड़ा है।'));if(S.j==='uneq'&&S.dout>=S.t-S.face)fail(T('Outside depth plus root face must be smaller than the thickness.','बाहर की गहराई और रूट फेस मिलाकर मोटाई से कम हो।'));return Calc.sides(S.j,S.t,S.face,S.ang,S.dout,S.angi)};
+const gsvg=(sd,fill,op)=>{const sc=150/S.t,y=48,g=Math.min(20,Math.max(S.gap*sc/2,S.gap?1.5:0)),k=sd.map(x=>Math.min(120,Calc.setback(x)*sc)),d=sd.map(x=>x.d*sc),two=sd.length>1,e=y+150,
+ v=`M${180-g-k[0]} ${y}L${180-g} ${y+d[0]}V${two?e-d[1]:e}${two?`L${180-g-k[1]} ${e}H${180+g+k[1]}L${180+g} ${e-d[1]}`:`H${180+g}`}V${y+d[0]}L${180+g+k[0]} ${y}Z`;
+ return svg(`<rect x="30" y="${y}" width="300" height="150" fill="#ffffff40" stroke="#fff" stroke-width="2"/><path d="${v}" fill="${fill?Y:'var(--red)'}" stroke="${fill?Y:'#fff'}" stroke-width="2"/>`+(op?ln(180-g-k[0],y-8,180+g+k[0],y-8,Y,4)+tx(180,y-17,len(op[0]),'y')+(two?ln(180-g-k[1],e+9,180+g+k[1],e+9,Y,4)+tx(180,e+32,len(op[1]),'y'):''):tx(180,34,S.ang+'°','y'))+tx(44,y+80,'t '+L(S.t,0),'','start')+tx(30,y-10,T('Outside','बाहर'),'','start'),T('Weld groove','वेल्ड ग्रूव'))};
+const tool={
+shell(){const s=Calc.shell(S.id,S.t);
+ const R1=[row(T('Outside diameter (OD)','बाहर का डायमीटर (OD)'),len(s.od),tapeS(s.od)),row(T('Circumference on OD','OD पर सर्कमफ्रेंस'),len(s.co),tapeS(s.co)),row(T('Circumference on mean diameter','मीन डायमीटर पर सर्कमफ्रेंस'),len(s.cm),tapeS(s.cm)),row(T('Circumference on ID','ID पर सर्कमफ्रेंस'),len(s.ci),tapeS(s.ci)),row(T('90° on OD','OD पर 90°'),len(s.co/4),tapeS(s.co/4)),row(T('90° on ID','ID पर 90°'),len(s.ci/4),tapeS(s.ci/4))];
+ if(S.tape!==''){const o=S.tape/Math.PI,d=S.tape-s.co;R1.push(row(T('OD from tape reading','टेप रीडिंग से OD'),len(o)),row(T('Tape reading against calculated','टेप रीडिंग और हिसाब का फर्क'),(d>0?'+':'')+len(d)))}
+ return{pic:svg(ring()+axes()+arcP(0,360,R)+ln(cx-r,cy+34,cx+r,cy+34,'#fff',0)+tx(cx,cy-12,'ID '+L(S.id,0))+tx(cx,cy+24,'t '+L(S.t,0)),T('Shell section','शेल सेक्शन')),
+ a:[T('Outside circumference','बाहर का सर्कमफ्रेंस'),len(s.co),T('Outside diameter ','बाहर का डायमीटर ')+len(s.od)],out:rows(R1)+note(`${T('Circumference','सर्कमफ्रेंस')} = π × ${T('diameter','डायमीटर')}.`)}},
+ori(){const s=Calc.shell(S.id,S.t),Z=S.noz.map(z=>{const a=typeof z.a==='number'?z.a:parse(z.a);if(!isFinite(a))fail(T('Enter a number for every nozzle angle.','हर नोज़ल का एंगल नंबर में लिखें।'));return{n:z.n,...Calc.nozzle(S.id,S.t,a)}});
+ const f=Z.find(z=>z.a>0)||Z[0];
+ let b=ring()+axes();Z.forEach(z=>{const p=pt(z.a,R-12).split(' '),q=pt(z.a,R+12).split(' '),i=pt(z.a,r-20).split(' ');b+=ln(p[0],p[1],q[0],q[1],Y,7)+tx(i[0],+i[1]+5,esc(z.n),'y')});
+ b+=`<path d="M${pt(-24,34)}A34 34 0 0 1 ${pt(24,34)}" fill="none" stroke="#fff" stroke-width="2"/><path d="M${pt(24,28)}L${pt(37,35)}L${pt(22,40)}Z" fill="#fff"/>`+tx(4,16,T('View from top','ऊपर से व्यू'),'','start');
+ const near=z=>Math.abs(z.off)<.05?T('on ','ठीक ')+z.axis+'°':`${z.axis}° ${z.off>0?'+':'−'} ${L(Math.abs(z.off))}`;
+ let o=`<table><thead><tr><th>${T('Nozzle','नोज़ल')}</th><th>${T('Arc from 0°, OD','0° से आर्क, OD')}</th><th>${T('Arc from 0°, ID','0° से आर्क, ID')}</th><th>${T('Nearest axis, OD','पास का एक्सिस, OD')}</th></tr></thead><tbody>${Z.map(z=>`<tr><td>${esc(z.n)}<small>${D1(z.a)}</small></td><td>${L(z.arcO)}</td><td>${L(z.arcI)}</td><td>${near(z)}</td></tr>`).join('')}</tbody></table>`;
+ o+=`<div class="dir"><p><b>${T('Which side to measure','किस तरफ नापना है')}</b></p><p>${T('Outside, facing the shell with the top head up: measure to your <b>left</b>. Inside: to your <b>right</b>.','शेल के बाहर, सामने मुंह करके, टॉप हेड ऊपर हो: अपने <b>बाएं</b> नापें। अंदर से: <b>दाएं</b> नापें।')}</p><p>${T('On rollers, standing outside: top head at your right, degrees go <b>up</b>. Top head at your left, degrees go <b>down</b>.','रोलर पर, बाहर खड़े होकर: टॉप हेड आपके दाएं हो तो डिग्री <b>ऊपर</b> बढ़ती है। टॉप हेड बाएं हो तो <b>नीचे</b> बढ़ती है।')}</p></div>`+note(T(`All values in ${U()}. "90° + 500" means 500 further clockwise from the 90° line; "−" means back, anticlockwise.`,`सभी वैल्यू ${U()} में। "90° + 500" मतलब 90° लाइन से 500 आगे, क्लॉकवाइज़; "−" मतलब पीछे, एंटी-क्लॉकवाइज़।`));
+ return{pic:svg(b,T('Nozzle orientation, clockwise from top','नोज़ल ओरिएंटेशन, ऊपर से क्लॉकवाइज़')),a:f?[`${esc(f.n)} ${T('at','पर')} ${D1(f.a)}, ${T('arc on OD from 0°','0° से OD पर आर्क')}`,len(f.arcO),T('Clockwise, seen from the top head','टॉप हेड से देखने पर क्लॉकवाइज़')]:['','—',T('Add a nozzle','नोज़ल जोड़ें')],out:o,
+ txt:Z.map(z=>`${z.n} ${D1(z.a)}: OD ${len(z.arcO)}, ID ${len(z.arcI)}, ${near(z)}`)}},
+chord(){const s=Calc.shell(S.id,S.t);let a;
+ if(S.cm==='angle')a=S.ca;if(S.cm==='parts')a=360/S.cn;if(S.cm==='arc')a=S.carc/s.dout;if(S.cm==='chord'){if(S.cch>S.id)fail(T('Chord cannot be longer than the ID.','कॉर्ड ID से लंबा नहीं हो सकता।'));a=Calc.angleFromChord(S.id,S.cch)}
+ if(a>360||S.cm==='parts'&&S.cn<2)fail(T('Angle must be 360° or less; use 2 or more parts.','एंगल 360° तक हो; भाग 2 या ज़्यादा हों।'));
+ const o=Calc.chord(s.od,a),i=Calc.chord(S.id,a),A=pt(-a/2,R).split(' '),B=pt(a/2,R).split(' ');
+ return{pic:svg(ring()+ln(cx,cy,A[0],A[1],'#fffa',1,'5 4')+ln(cx,cy,B[0],B[1],'#fffa',1,'5 4')+ln(A[0],A[1],B[0],B[1],Y,4)+`<circle cx="${A[0]}" cy="${A[1]}" r="5" fill="${Y}"/><circle cx="${B[0]}" cy="${B[1]}" r="5" fill="${Y}"/>`+tx(cx,cy+(a>180?-10:26),D1(a)),T('Chord on shell','शेल पर कॉर्ड')),
+ a:[T('Chord on the outside','बाहर की सतह पर कॉर्ड'),len(o.chord),T('Angle ','एंगल ')+D1(a)],
+ out:rows([row(T('Chord on OD','OD पर कॉर्ड'),len(o.chord),tapeS(o.chord)),row(T('Arc on OD','OD पर आर्क'),len(o.arc),tapeS(o.arc)),row(T('Rise on OD','OD पर राइज़'),len(o.rise)),row(T('Chord on ID','ID पर कॉर्ड'),len(i.chord),tapeS(i.chord)),row(T('Arc on ID','ID पर आर्क'),len(i.arc),tapeS(i.arc)),row(T('Rise on ID','ID पर राइज़'),len(i.rise))])+note(T('Chord = diameter × sin(angle ÷ 2). Rise is the height from the middle of the chord to the shell; use it to check a rolling template.','कॉर्ड = डायमीटर × sin(एंगल ÷ 2)। राइज़ = कॉर्ड के बीच से शेल तक की ऊंचाई; इससे रोलिंग टेम्पलेट चेक करें।'))}},
+tilt(){if(S.fh>=S.fd)fail(T('Height difference must be smaller than the flange width.','ऊंचाई का फर्क फ्लैंज की चौड़ाई से कम होना चाहिए।'));if(S.fa>=90)fail(T('Allowed tilt must be below 90°.','अनुमत टिल्ट 90° से कम हो।'));
+ const a=Calc.tilt(S.fd,S.fh),mx=S.fd*Math.sin(rad(S.fa)),ok=a<=S.fa+1e-9,v=S.fh?Math.max(3,Math.min(a*6,16)):0;
+ return{pic:svg(ln(40,60,320,60,'#fff',1.5,'6 5')+tx(320,48,T('Level line','लेवल लाइन'),'','end')+`<g transform="rotate(${-v} 180 84)"><rect x="80" y="70" width="200" height="26" fill="#ffffff40" stroke="${Y}" stroke-width="3"/><path d="M118 96V200M242 96V200M118 200" stroke="#fff" stroke-width="2.5" fill="none"/></g><path d="M50 226Q180 190 310 226" stroke="#fff" stroke-width="3" fill="none"/>`+tx(180,160,D1(a),'y')+tx(180,240,T('Tilt drawn larger than real','टिल्ट असल से बड़ा दिखाया है')),T('Flange tilt','फ्लैंज टिल्ट')),
+ a:[T('Flange tilt','फ्लैंज टिल्ट'),num(a,2)+'°',ok?T('Within the allowed tilt you entered','आपके दिए अनुमत टिल्ट के अंदर'):T('Over the allowed tilt you entered','आपके दिए अनुमत टिल्ट से ज़्यादा')],
+ out:rows([row(T('Result','नतीजा'),ok?T('Within limit','लिमिट के अंदर'):T('Over limit','लिमिट से बाहर'),'',ok?'ok':'no'),row(T('Tilt','टिल्ट'),num(a,3)+'°'),row(T('Allowed height difference','अनुमत ऊंचाई का फर्क'),len(mx,2)),row(T('Room left','बची गुंजाइश'),len(mx-S.fh,2),'',ok?'':'no'),row(T('Slope','स्लोप'),S.inch?num(S.fh/S.fd*12,3)+' in/ft':num(S.fh/S.fd*1000,2)+' mm/m')])+note(T('Tilt = sin⁻¹(height difference ÷ width). Check two directions at 90° to each other. The 0.5° shown first is only an example: use the tolerance on your drawing.','टिल्ट = sin⁻¹(ऊंचाई का फर्क ÷ चौड़ाई)। 90° पर दो दिशाओं में चेक करें। शुरू में दिखा 0.5° सिर्फ उदाहरण है: अपने ड्रॉइंग का टॉलरेंस डालें।'))}},
+plate(){const s=Calc.shell(S.id,S.t),dv=s.cm+S.allow,rho=+S.mat/1e9,one=s.cm*S.w*S.t*rho,sh=one*S.n,h=S.ht==='none'?null:Calc.head(S.ht,S.id,S.tk,S.sf),hw=h?h.area*S.tk*rho:0,vol=(Math.PI*S.id**2/4*S.w*S.n+(h?2*h.vol:0))/1e9;
+ const o=[row(T('Plate length, one course','एक कोर्स की प्लेट लंबाई'),len(dv),tapeS(dv)),row(T('Plate diagonal','प्लेट का डायगोनल'),len(Math.hypot(dv,S.w)),tapeS(Math.hypot(dv,S.w))),row(T('Weight of one course','एक कोर्स का वजन'),kg(one)),row(T(`Shell weight, ${S.n} courses`,`शेल का वजन, ${S.n} कोर्स`),kg(sh))];
+ if(h)o.push(row(T('Dished end blank diameter','डिश एंड ब्लैंक डायमीटर'),'≈ '+len(h.blank,0)),row(T('Weight of one dished end','एक डिश एंड का वजन'),'≈ '+kg(hw)),row(T('Inside depth with straight face','स्ट्रेट फेस के साथ अंदर की गहराई'),len(h.depth)));
+ o.push(row(T('Water to fill','भरने का पानी'),S.inch?num(vol*264.172,0)+' US gal':num(vol,1)+' m³'));
+ const W=280,H=Math.max(38,Math.min(130,W*S.w/dv)),y=(200-H)/2+8;
+ return{pic:svg(`<rect x="40" y="${y}" width="${W}" height="${H}" fill="#ffffff40" stroke="#fff" stroke-width="2.5"/>`+ln(40,y,320,y+H,'#fffa',1.2,'6 5')+ln(40,y+H+16,320,y+H+16,Y,4)+tx(180,y+H+36,len(dv),'y')+tx(180,y-8,T('Width ','चौड़ाई ')+len(S.w,0)),T('Developed plate','डेवलप प्लेट')),
+ a:[T('Plate length for one course','एक कोर्स की प्लेट लंबाई'),len(dv),T('Shell and ends together ','शेल और एंड मिलाकर ')+kg(sh+2*hw)],
+ out:rows(o)+note(T('Plate length = π × (ID + thickness) + extra. Nothing is added for shrinkage or trimming unless you enter it.','प्लेट लंबाई = π × (ID + मोटाई) + एक्स्ट्रा। सिकुड़न या ट्रिमिंग के लिए कुछ नहीं जोड़ा गया, जब तक आप न डालें।'))+(h?note(T('Blank size is by equal area, with no trimming allowance and no thinning. Confirm it with the head maker before cutting plate.','ब्लैंक साइज़ बराबर एरिया से है, ट्रिमिंग और थिनिंग शामिल नहीं। प्लेट काटने से पहले हेड मेकर से पक्का करें।')):'')+note(T('Weights exclude nozzles, supports and internals.','वजन में नोज़ल, सपोर्ट और इंटरनल शामिल नहीं हैं।'))}},
+weld(){if(S.eff>100)fail(T('Efficiency cannot be over 100%.','एफिशिएंसी 100% से ज़्यादा नहीं हो सकती।'));
+ const sd=sides(),ar=Calc.groove(S.t,S.gap,S.cap,sd),one=S.seam==='circ'?Calc.shell(S.id,S.t).cm:S.ln,tot=one*S.qty,w=ar*tot*7850/1e9;
+ return{pic:gsvg(sd,1),a:[T(`Weld metal, ${S.qty} seam${S.qty>1?'s':''}`,`वेल्ड मेटल, ${S.qty} सीम`),kg(w),T('To buy ','खरीदें ')+kg(w/(S.eff/100))],
+ out:rows([row(T('Weld metal per seam','एक सीम का वेल्ड मेटल'),kg(w/S.qty)),row(T('Electrode or wire to buy','खरीदने का इलेक्ट्रोड या वायर'),kg(w/(S.eff/100)),S.eff+'% '+T('efficiency','एफिशिएंसी')),row(T('Groove area with cap','कैप के साथ ग्रूव एरिया'),S.inch?num(ar/645.16,3)+' in²':num(ar,0)+' mm²'),row(T('Length of one seam','एक सीम की लंबाई'),S.inch?num(one/304.8,1)+' ft':num(one/1000,2)+' m'),row(T('Total seam length','कुल सीम लंबाई'),S.inch?num(tot/304.8,1)+' ft':num(tot/1000,2)+' m')])+note(T('Weld metal uses the groove you entered plus cap, at 7850 kg/m³. Back gouging is not included. Efficiency values are typical; use your own shop figure. For SAW, add flux separately.','वेल्ड मेटल आपके ग्रूव और कैप से, 7850 kg/m³ पर। बैक गॉजिंग शामिल नहीं। एफिशिएंसी सामान्य वैल्यू है; अपनी शॉप की वैल्यू डालें। SAW में फ्लक्स अलग से जोड़ें।'))}},
+heat(){const hi=Calc.heat(S.V,S.A,S.sp),hs=S.inch?num(hi*25.4,1)+' kJ/in':num(hi,2)+' kJ/mm',o=[row(T('Heat input','हीट इनपुट'),hs)];let n='';
+ if(S.p==='8')o.push(row(T('Guide preheat','गाइड प्रीहीट'),T('Not required','ज़रूरी नहीं'),T('Control interpass temperature','इंटरपास तापमान कंट्रोल करें')));
+ else{const ce=Calc.ce(S.C,S.Mn,S.Cr,S.Mo,S.Va,S.Ni,S.Cu),ph=Calc.preheat(S.p,S.t,S.C,S.uts);o.push(row(T('Guide minimum preheat','गाइड न्यूनतम प्रीहीट'),temp(ph),T('WPS value comes first','WPS की वैल्यू पहले')),row(T('Carbon equivalent (IIW)','कार्बन इक्विवेलेंट (IIW)'),num(ce,3)));
+ n=note(T('Guide preheat follows ASME VIII Div 1 Appendix R, which is advice and not a rule. Never go below the WPS or client specification. The CE is shown for information and does not change the preheat.','गाइड प्रीहीट ASME VIII Div 1 Appendix R के अनुसार है, जो सलाह है, नियम नहीं। WPS या क्लाइंट स्पेसिफिकेशन से कम कभी न रखें। CE सिर्फ जानकारी के लिए है, इससे प्रीहीट नहीं बदलता।'))}
+ return{pic:svg(`<rect x="30" y="130" width="300" height="60" fill="#ffffff40" stroke="#fff" stroke-width="2"/><path d="M40 130Q50 112 70 112H190Q205 114 210 130Z" fill="${Y}"/><path d="M200 112L262 40" stroke="#fff" stroke-width="7"/><path d="M196 124L200 112" stroke="${Y}" stroke-width="4"/><path d="M250 100H310M300 93L312 100L300 107" stroke="#fff" stroke-width="2" fill="none"/>`+tx(280,88,T('Travel','ट्रैवल'))+tx(180,166,'t '+L(S.t,0)),T('Weld bead being laid','वेल्ड बीड')),
+ a:[T('Heat input','हीट इनपुट'),hs,'V × A × 60 ÷ '+T('(speed × 1000)','(स्पीड × 1000)')],out:rows(o)+n}},
+bevel(){const sd=sides(),m=sd.map(Calc.setback),two=sd.length>1,sc=150/S.t,y0=48,xe=258,k=m.map(v=>Math.min(170,v*sc)),d=sd.map(x=>x.d*sc);
+ const P=`M30 ${y0}H${xe-k[0]}L${xe} ${y0+d[0]}V${two?y0+150-d[1]:y0+150}${two?`L${xe-k[1]} ${y0+150}`:''}H30Z`;
+ const o=[row(T('Mark on outside face, from plate edge','बाहर की सतह पर मार्क, प्लेट किनारे से'),len(m[0])),two?row(T('Mark on inside face, from plate edge','अंदर की सतह पर मार्क, प्लेट किनारे से'),len(m[1])):row(T('Inside face','अंदर की सतह'),T('No bevel','बेवल नहीं')),row(T('Bevel angle on each plate, outside','हर प्लेट पर बेवल एंगल, बाहर'),D1(S.ang/2)),...(two?[row(T('Bevel angle on each plate, inside','हर प्लेट पर बेवल एंगल, अंदर'),D1(sd[1].a/2))]:[]),row(T('Bevel depth, outside','बेवल गहराई, बाहर'),len(sd[0].d)),...(two?[row(T('Bevel depth, inside','बेवल गहराई, अंदर'),len(sd[1].d))]:[]),row(T('Bevel face length, outside','बेवल फेस की लंबाई, बाहर'),len(sd[0].d/Math.cos(rad(S.ang/2))))];
+ return{pic:svg(`<path d="${P}" fill="#ffffff40" stroke="#fff" stroke-width="2.5"/>`+ln(xe,y0-4,xe,y0+154,'#fffa',1.2,'5 4')+ln(xe-k[0],y0-9,xe,y0-9,Y,4)+tx(xe-k[0]/2,y0-18,len(m[0]),'y')+(two?ln(xe-k[1],y0+159,xe,y0+159,Y,4)+tx(xe-k[1]/2,y0+182,len(m[1]),'y'):'')+tx(70,y0+80,'t '+L(S.t,0))+tx(38,y0-10,T('Outside','बाहर'),'','start'),T('Bevel on plate edge','प्लेट किनारे पर बेवल')),
+ a:[T('Mark the bevel line at','बेवल लाइन यहां मार्क करें'),len(m[0]),T('from the plate edge, outside face','प्लेट किनारे से, बाहर की सतह')],
+ out:rows(o)+note(T('Mark = groove depth × tan(half the groove angle). Enter the total groove angle from the joint drawing: each plate gets half. If only one plate is bevelled, enter double its bevel angle.','मार्क = ग्रूव गहराई × tan(ग्रूव एंगल का आधा)। जॉइंट ड्रॉइंग का कुल ग्रूव एंगल डालें: हर प्लेट को आधा मिलता है। सिर्फ एक प्लेट पर बेवल हो तो उसके बेवल एंगल का दोगुना डालें।'))+note(T('No allowance is added for cutting kerf or grinding.','कटिंग कर्फ या ग्राइंडिंग के लिए कुछ नहीं जोड़ा गया।'))}},
+wep(){const sd=sides(),op=sd.map(x=>Calc.opening(x,S.gap)),o=[row(T('Opening outside','बाहर ओपनिंग'),len(op[0]),tapeS(op[0]))];
+ if(op[1])o.push(row(T('Opening inside','अंदर ओपनिंग'),len(op[1]),tapeS(op[1])));
+ o.push(row(T('Groove depth, outside','ग्रूव गहराई, बाहर'),len(sd[0].d)));if(op[1])o.push(row(T('Groove depth, inside','ग्रूव गहराई, अंदर'),len(sd[1].d)));
+ o.push(row(T('1° more in groove angle opens','ग्रूव एंगल 1° बढ़े तो ओपनिंग बढ़ेगी'),len(Calc.opening({d:sd[0].d,a:S.ang+1},0)-Calc.opening(sd[0],0),2)));
+ if(S.open!==''){if(S.open<=S.gap)fail(T('Measured opening must be bigger than the root gap.','नापी ओपनिंग रूट गैप से बड़ी होनी चाहिए।'));const a=Calc.angleFromOpening(sd[0].d,S.gap,S.open),df=S.open-op[0];o.push(row(T('Actual groove angle outside','असल ग्रूव एंगल, बाहर'),num(a,1)+'°'),row(T('Measured against calculated','नापी और हिसाब की ओपनिंग का फर्क'),(df>0?'+':'')+len(df)))}
+ return{pic:gsvg(sd,0,op),a:[T('Opening at the outside surface','बाहर की सतह पर ओपनिंग'),len(op[0]),op[1]?T('Inside ','अंदर ')+len(op[1]):T('Single V, one side','सिंगल V, एक तरफ')],out:rows(o)+note(T('Opening = root gap + 2 × depth × tan(half the groove angle). WEP is read here as weld edge preparation, measured after fit-up.','ओपनिंग = रूट गैप + 2 × गहराई × tan(ग्रूव एंगल का आधा)। यहां WEP का मतलब वेल्ड एज प्रिपरेशन है, फिट-अप के बाद नापा हुआ।'))}},
+roll(){if(S.cch>S.id)fail(T('Template chord cannot be longer than the ID.','टेम्पलेट कॉर्ड ID से लंबा नहीं हो सकता।'));
+ const s=Calc.shell(S.id,S.t),pl=s.cm+S.allow,a=Calc.angleFromChord(S.id,S.cch),c=Calc.chord(S.id,a),el=Calc.elong(S.id,S.t),A=pt(-a/2,r).split(' '),B=pt(a/2,r).split(' ');
+ const o=[row(T('Plate length before rolling','रोलिंग से पहले प्लेट लंबाई'),len(pl),tapeS(pl)),row(T('Template rise at centre, on ID','टेम्पलेट का बीच में राइज़, ID पर'),len(c.rise),T('for chord ','कॉर्ड ')+len(S.cch)),row(T('Template arc length on ID','टेम्पलेट की आर्क लंबाई, ID पर'),len(c.arc)),row(T('OD circumference after rolling','रोलिंग के बाद OD सर्कमफ्रेंस'),len(s.co),tapeS(s.co)),row(T('Fibre elongation','फाइबर इलोंगेशन'),num(el,2)+'%',el>5?T('Over 5%: check UCS-79 for heat treatment','5% से ज़्यादा: UCS-79 में हीट ट्रीटमेंट देखें'):T('5% or less','5% या कम'),el>5?'no':'')];
+ if((S.dmax==='')!==(S.dmin===''))fail(T('Enter both the largest and smallest ID.','सबसे बड़ा और सबसे छोटा, दोनों ID डालें।'));
+ if(S.dmax!==''){if(S.dmin>S.dmax)fail(T('Smallest ID is bigger than the largest ID.','सबसे छोटा ID सबसे बड़े ID से ज़्यादा है।'));const d=S.dmax-S.dmin,v=d/S.id*100;o.push(row(T('Ovality','ओवैलिटी'),num(v,2)+'%',(v<=1?T('Within','अंदर:'):T('Over','ज़्यादा:'))+' 1% (UG-80)',v<=1?'ok':'no'),row(T('Difference allowed at 1%','1% पर अनुमत फर्क'),len(S.id*.01)))}
+ return{pic:svg(ring()+`<path d="M${A[0]} ${A[1]}A${r} ${r} 0 0 1 ${B[0]} ${B[1]}Z" fill="${Y}" stroke="${Y}" stroke-width="2"/>`+tx(cx,cy+6,T('Template','टेम्पलेट'))+tx(cx,cy+28,len(S.cch,0),'y'),T('Rolling template inside shell','शेल के अंदर रोलिंग टेम्पलेट')),
+ a:[T('Plate length before rolling','रोलिंग से पहले प्लेट लंबाई'),len(pl),T('Template rise ','टेम्पलेट राइज़ ')+len(c.rise)],out:rows(o)+note(T('Elongation = 50 × thickness ÷ mean radius, for flat plate rolled to a shell. Flat ends from pre-bending are not included. The client limit for ovality can be tighter than 1%.','इलोंगेशन = 50 × मोटाई ÷ मीन रेडियस, फ्लैट प्लेट से शेल रोल करने पर। प्री-बेंडिंग के फ्लैट सिरे शामिल नहीं। ओवैलिटी की क्लाइंट लिमिट 1% से कम हो सकती है।'))}},
+deg(){if(S.deg>360)fail(T('Enter 360° or less.','360° या कम डालें।'));const s=Calc.shell(S.id,S.t),g=[...new Set([S.deg,1,5,10,15,30,45,90])].filter(x=>x>0).sort((a,b)=>a-b),e=Math.min(S.deg,360);
+ return{pic:svg(ring()+axes()+(e?arcP(0,e,R):'')+tx(cx,cy+28,D1(S.deg),'y'),T('Degrees on the shell','शेल पर डिग्री')),a:[T('1° on the outside','बाहर की सतह पर 1°'),len(s.dout,2),D1(S.deg)+' = '+len(s.dout*S.deg)+T(' on OD',' OD पर')],
+ out:`<table><thead><tr><th>${T('Degrees','डिग्री')}</th><th>${T('On OD','OD पर')}</th><th>${T('On mean','मीन पर')}</th><th>${T('On ID','ID पर')}</th></tr></thead><tbody>${g.map(x=>`<tr><td>${D1(x)}</td><td>${L(x*s.dout,2)}</td><td>${L(x*s.dm,2)}</td><td>${L(x*s.di,2)}</td></tr>`).join('')}</tbody></table>`+rows([row(T(`1 ${U()} on OD`,`OD पर 1 ${U()}`),num((S.inch?25.4:1)/s.dout,4)+'°')])+note(T(`Table values in ${U()}. 1° = π × diameter ÷ 360.`,`टेबल की वैल्यू ${U()} में। 1° = π × डायमीटर ÷ 360।`)),
+ txt:g.map(x=>`${D1(x)}: OD ${len(x*s.dout,2)}, ID ${len(x*s.di,2)}`)}},
+arc(){const s=Calc.shell(S.id,S.t),f=Calc.norm(S.a1);let d=Calc.norm(S.a2-S.a1);if(!d&&S.a1!==S.a2)d=360;
+ const o=[row(T('Angle between','बीच का एंगल'),D1(d)),row(T('Arc on OD','OD पर आर्क'),len(d*s.dout),tapeS(d*s.dout)),row(T('Arc on mean diameter','मीन डायमीटर पर आर्क'),len(d*s.dm),tapeS(d*s.dm)),row(T('Arc on ID','ID पर आर्क'),len(d*s.di),tapeS(d*s.di)),row(T('Other way round, on OD','दूसरी तरफ से, OD पर'),len((360-d)*s.dout))];
+ if(S.back!=='')o.push(row(T('Angle for the measured arc','नापे गए आर्क का एंगल'),D1(S.back/s.dout)));
+ return{pic:svg(ring()+axes()+(d?arcP(f,f+d,R):'')+tx(cx,cy+28,D1(d),'y'),T('Arc on shell','शेल पर आर्क')),a:[T('Arc on the outside','बाहर की सतह पर आर्क'),len(d*s.dout),`${D1(S.a1)} → ${D1(S.a2)}, ${T('clockwise from top','ऊपर से क्लॉकवाइज़')}`],out:rows(o)+note(T('Arc = π × diameter × angle ÷ 360. Lay the tape along the curve; for a straight tape between two points use Chord length.','आर्क = π × डायमीटर × एंगल ÷ 360। टेप को गोलाई पर रखें; दो पॉइंट के बीच सीधे नाप के लिए कॉर्ड लंबाई देखें।'))}},
+blind(){const[od,rf,t,n,h,bc]=TAB.blind[S.bc][S.bn].map((v,i)=>i===3?v:v*25.4),low=S.bc==='150'||S.bc==='300',rh=low?1.6:6.4,ex=low?t-1.6:t,D=v=>S.inch?frac(v):num(v,1)+' mm',sc=100/(od/2),c=[180,120];
+ let b=`<circle cx="180" cy="120" r="100" fill="#ffffff40" stroke="#fff" stroke-width="2.5"/><circle cx="180" cy="120" r="${rf/2*sc}" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="180" cy="120" r="${bc/2*sc}" fill="none" stroke="${Y}" stroke-width="1.5" stroke-dasharray="9 3 2 3"/>`;
+ for(let i=0;i<n;i++){const a=rad(360/n*(i+.5)),q=bc/2*sc;b+=`<circle cx="${(180+q*Math.sin(a)).toFixed(1)}" cy="${(120-q*Math.cos(a)).toFixed(1)}" r="${(h/2*sc).toFixed(1)}" fill="var(--deep)" stroke="#fff" stroke-width="1.5"/>`}
+ b+=ln(180,12,180,228,'#ffffff80',1,'9 3 2 3')+tx(180,116,'BC '+(S.inch?frac(bc):num(bc,1)),'y')+tx(180,140,n+' × '+(S.inch?frac(h):num(h,1)));
+ return{pic:svg(b,T('Blind flange face','ब्लाइंड फ्लैंज फेस')),a:[`${nps(S.bn)} Class ${S.bc}, ${T('bolt circle','बोल्ट सर्कल')}`,D(bc),`${n} ${T('holes','होल')} × ${D(h)}`],
+ out:rows([row(T('Flange outside diameter','फ्लैंज बाहर का डायमीटर'),D(od)),row(T('Bolt circle diameter','बोल्ट सर्कल डायमीटर'),D(bc)),row(T('Number of holes','होल की संख्या'),n),row(T('Hole diameter','होल डायमीटर'),D(h)),row(T('Stud size','स्टड साइज़'),frac(h-3.175)),row(T('Minimum thickness without raised face','रेज़्ड फेस के बिना न्यूनतम मोटाई'),D(ex)),row(T('Minimum thickness with raised face','रेज़्ड फेस के साथ न्यूनतम मोटाई'),D(ex+rh)),row(T('Raised face diameter','रेज़्ड फेस डायमीटर'),D(rf)),row(T('Raised face height','रेज़्ड फेस की ऊंचाई'),S.inch?(low?'0.06 in':'0.25 in'):num(rh,1)+' mm'),row(T('Centre to centre, next hole','अगले होल तक सेंटर दूरी'),len(Calc.chord(bc,360/n).chord)),row(T('First hole from centreline','सेंटरलाइन से पहला होल'),D1(180/n)),row(T('Weight, carbon steel','वजन, कार्बन स्टील'),'≈ '+kg(Calc.blindKg(od,rf,ex,rh,n,h)))])+note(T('ASME B16.5, ½" to 24", raised face. The mm values are converted from the inch table; metric tables round some of them (406.4 can be printed as 405). Class 400, NPS 22 and ring-joint faces are not included. Check against your code copy before drilling.','ASME B16.5, ½" से 24", रेज़्ड फेस। mm वैल्यू इंच टेबल से बदली गई हैं; मेट्रिक टेबल में कुछ वैल्यू राउंड होती हैं (406.4 को 405 लिखा जा सकता है)। Class 400, NPS 22 और रिंग-जॉइंट फेस शामिल नहीं। ड्रिलिंग से पहले अपनी कोड कॉपी से जांचें।'))}},
+pipe(){const p=TAB.pipe[S.pn],w=p[1][S.ps],od=S.inch?odIn(S.pn)*25.4:p[0],k=Calc.pipeKg(p[0],w),ro=100,ri=100*(1-2*w/p[0]);
+ return{pic:svg(`<circle cx="180" cy="122" r="${(ro+ri)/2}" fill="none" stroke="#ffffff66" stroke-width="${ro-ri}"/><circle cx="180" cy="122" r="${ro}" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="180" cy="122" r="${ri}" fill="none" stroke="#fff" stroke-width="2"/>`+ln(80,122,280,122,Y,2)+tx(180,112,'OD '+L(od,1),'y')+tx(180,144,T('wall ','वॉल ')+L(w,2)),T('Pipe section','पाइप सेक्शन')),a:[`${nps(S.pn)} ${(/^\d+S?$/.test(S.ps)?'Sch ':'')+S.ps}, ${T('wall','वॉल')}`,S.inch?num(w/25.4,3)+' in':num(w,2)+' mm','OD '+len(od)],
+ out:rows([row(T('Outside diameter','बाहर का डायमीटर'),len(od)),row(T('Nominal wall','नॉमिनल वॉल'),S.inch?num(w/25.4,3)+' in':num(w,2)+' mm'),row(T('Thinnest wall at −12.5%','−12.5% पर सबसे पतली वॉल'),S.inch?num(w*.875/25.4,3)+' in':num(w*.875,2)+' mm'),row(T('Inside diameter','अंदर का डायमीटर'),len(od-2*w)),row(T('Weight, plain end','वजन, प्लेन एंड'),S.inch?num(k*.671969,2)+' lb/ft':num(k,2)+' kg/m'),row(T('Outside circumference','बाहर का सर्कमफ्रेंस'),len(Math.PI*od),tapeS(Math.PI*od)),row(T('90° on OD','OD पर 90°'),len(Math.PI*od/4))])+note(T('ASME B36.10M; schedules ending in S are B36.19M stainless sizes. Weight uses 7850 kg/m³. The −12.5% is the usual seamless pipe tolerance; check your pipe specification.','ASME B36.10M; S वाले शेड्यूल B36.19M स्टेनलेस साइज़ हैं। वजन 7850 kg/m³ पर। −12.5% सीमलेस पाइप का सामान्य टॉलरेंस है; अपनी पाइप स्पेसिफिकेशन देखें।'))}},
+fit(){const[A,B,C,Te,E,Wl,E1]=TAB.fit[S.fn],od=q=>S.inch?odIn(q)*25.4:(TAB.pipe[q]?.[0]),D=v=>S.inch?num(Math.round(v/25.4*16)/16,3)+' in':v+' mm',o=[row(T('Outside diameter at bevel','बेवल पर बाहर का डायमीटर'),len(od(S.fn)))];let b='',v,l,sub='';
+ const el=(a,c,q)=>{const g=a===90?(q?`M90 200A110 110 0 0 1 200 90`:`M70 210A150 150 0 0 1 220 60`):`M60 190Q150 180 215 105`;return`<path d="${g}" fill="none" stroke="#fff" stroke-width="66"/><path d="${g}" fill="none" stroke="var(--red)" stroke-width="61"/><path d="${g}" fill="none" stroke="#ffffff40" stroke-width="61"/><path d="${g}" fill="none" stroke="${Y}" stroke-width="2" stroke-dasharray="9 3 2 3"/>`+tx(300,200,c,'y')};
+ if(S.ft==='lr90'||S.ft==='sr90'){v=S.ft==='lr90'?A:C;l=T('Centre to end, A','सेंटर से सिरा, A');o.push(row(l,D(v)),row(T('Bend radius','बेंड रेडियस'),S.fn==='1/2'||S.fn==='3/4'?T('Follow A','A के अनुसार'):D(v)));b=el(90,'A '+D(v),S.ft==='sr90')}
+ if(S.ft==='lr45'){v=B;l=T('Centre to end, B','सेंटर से सिरा, B');o.push(row(l,D(v)));b=el(45,'B '+D(v))}
+ if(S.ft==='tee'){v=Te;l=T('Centre to end, C and M','सेंटर से सिरा, C और M');o.push(row(T('Run, centre to end, C','रन, सेंटर से सिरा, C'),D(v)),row(T('Outlet, centre to end, M','आउटलेट, सेंटर से सिरा, M'),D(v)),row(T('Overall run length','रन की पूरी लंबाई'),D(2*v)));b=`<path d="M60 130H145V50H215V130H300V200H60Z" fill="#ffffff40" stroke="#fff" stroke-width="2.5"/>`+ln(180,165,300,165,Y,3)+tx(240,155,'C '+D(v),'y')+ln(180,165,180,50,Y,3)+tx(172,95,'M','y','end')}
+ if(S.ft==='red'){v=TAB.redH[S.fn];l=`${nps(S.fn)} × ${nps(S.f2)}, ${T('length H','लंबाई H')}`;o.push(row(T('Small end outside diameter','छोटे सिरे का बाहर का डायमीटर'),len(od(S.f2))),row(T('End to end length, H','पूरी लंबाई, H'),D(v)),row(T('Eccentric offset between centrelines','एक्सेंट्रिक में सेंटरलाइन का ऑफसेट'),len((od(S.fn)-od(S.f2))/2)));b=`<path d="M100 40C160 40 180 80 250 80V170C180 170 160 210 100 210Z" fill="#ffffff40" stroke="#fff" stroke-width="2.5"/>`+ln(100,125,250,125,Y,3)+tx(175,115,'H '+D(v),'y')}
+ if(S.ft==='cap'){v=E;l=T('Cap length, E','कैप की लंबाई, E');o.push(row(l,D(E),T('wall up to ','वॉल ')+(S.inch?num(Wl/25.4,2)+' in':num(Wl,2)+' mm')+T('',' तक')),row(T('Cap length, E1','कैप की लंबाई, E1'),D(E1),T('for thicker wall','ज़्यादा मोटी वॉल के लिए')));b=`<path d="M100 200V130C100 70 260 70 260 130V200Z" fill="#ffffff40" stroke="#fff" stroke-width="2.5"/>`+ln(284,85,284,200,Y,3)+tx(180,160,'E '+D(E),'y')}
+ return{pic:svg(b,T('Fitting','फिटिंग')),a:[S.ft==='red'?l:nps(S.fn)+' '+l,D(v),'OD '+len(od(S.fn))],out:rows(o)+note(T('ASME B16.9 butt-weld fittings, ½" to 24". Lengths are the same for every schedule. Reducing tees, socket-weld and threaded fittings are not included.','ASME B16.9 बट-वेल्ड फिटिंग, ½" से 24"। लंबाई हर शेड्यूल के लिए एक जैसी है। रिड्यूसिंग टी, सॉकेट-वेल्ड और थ्रेडेड फिटिंग शामिल नहीं।'))}}
+};
+let last=null;
+function calc(){
+ const ks=list[S.tab]().filter(k=>F[k]&&!sel(k)),bad=ks.filter(k=>!good(k));
+ ks.forEach(k=>$('f-'+k)?.parentNode.classList.toggle('bad',bad.includes(k)));
+ try{if(bad.length)fail(T('Check: ','जांचें: ')+bad.map(k=>F[k][S.lang]).join(', '));
+  last=tool[S.tab]();$('pic').innerHTML=last.pic;$('ans').innerHTML=`<p>${last.a[0]}</p><strong>${last.a[1]}</strong><small>${last.a[2]}</small>`;$('out').innerHTML=last.out}
+ catch(e){if(!e.m)throw e;last=null;$('ans').innerHTML=`<p>${e.m}</p><strong>—</strong>`;$('out').innerHTML=note(e.m)}
+ $('copy').disabled=!last;
+ try{localStorage.setItem('vessel-shop',JSON.stringify(S))}catch{}
+}
+let open=true;
+const fix=()=>{for(const k of['bn','pn','ps','fn','f2']){const o=opts(k).map(z=>z[0]);if(o.length&&!o.includes(S[k]))S[k]=o.includes('STD')?'STD':o[o.length-1]}};
+function draw(){fix();
+ document.documentElement.lang=S.lang?'hi':'en';$('title').textContent=T('Vessel shop calculator','वेसल शॉप कैलकुलेटर');
+ $('lang').textContent=S.lang?'English':'हिन्दी';$('unit').textContent=S.inch?T('Use mm','mm में देखें'):T('Use inch','इंच में देखें');
+ $('tabs').innerHTML=tabs.map(t=>`<button type="button" id="tab-${t[0]}" aria-current="${S.tab===t[0]}">${t[1+S.lang]}</button>`).join('');
+ const cur=tabs.find(t=>t[0]===S.tab);$('menu').innerHTML=cur[1+S.lang]+`<span>${T('All calculations','सभी कैलकुलेशन')} ▾</span>`;$('menu').setAttribute('aria-expanded',open);$('tabs').classList.toggle('open',open);$('ver').textContent=T('Version 2, 26 December 2026','वर्ज़न 2, 26 दिसंबर 2026');
+ $('h-in').textContent=T('Enter sizes','साइज़ डालें');$('eg').textContent=T('The app starts with example sizes. Type your own over them.','ऐप उदाहरण साइज़ से शुरू होता है। अपनी साइज़ डालें।');$('h-out').textContent=T('Answers','जवाब');$('copy').textContent=T('Copy answers','जवाब कॉपी करें');$('reset').textContent=T('Reset this page','यह पेज रीसेट करें');
+ $('form').innerHTML=list[S.tab]().map(field).join('');calc()}
+$('menu').onclick=()=>{open=!open;draw()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.id.slice(4);open=false;$('msg').textContent='';draw();const m=$('menu');(m.offsetParent?m:$('tab-'+S.tab)).focus({preventScroll:true});scrollTo(0,0)}};
+$('lang').onclick=()=>{S.lang=S.lang?0:1;draw()};$('unit').onclick=()=>{S.inch=S.inch?0:1;draw()};
+$('form').onsubmit=e=>e.preventDefault();
+$('form').oninput=e=>{const i=e.target.id,v=e.target.value;let m;
+ if(m=i.match(/^n([na])(\d+)$/)){const n=parse(v);S.noz[m[2]][m[1]]=m[1]==='n'?v:(isFinite(n)?n:v)}
+ else{const k=i.slice(2);if(sel(k)){S[k]=v;if(k==='proc')S.eff={SMAW:65,SAW:99,FCAW:85,GTAW:95}[v];if(k==='p'&&v!=='8')S.uts={1:485,3:485,4:415,'5A':415}[v];draw();$(i).focus();return}
+  const n=parse(v);S[k]=v.trim()===''?'':isFinite(n)?n*conv(k):v}
+ calc()};
+$('form').onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.noz.splice(+d.dataset.del,1);draw()}else if(e.target.id==='add'){S.noz.push({n:'N'+(S.noz.length+1),a:0});draw();$('na'+(S.noz.length-1)).select()}};
+$('form').addEventListener('focusin',e=>{if(e.target.matches('input'))e.target.select()});
+$('reset').onclick=()=>{list[S.tab]().forEach(k=>{if(k in DEF)S[k]=structuredClone(DEF[k])});draw();$('msg').textContent=T('Example values are back.','उदाहरण वैल्यू वापस आ गईं।')};
+$('copy').onclick=async()=>{if(!last)return;const q=[...$('form').querySelectorAll('label')].filter(l=>!/^n[na]/.test(l.querySelector('input,select').id)).map(l=>{const i=l.querySelector('input,select');return i.value===''?'':l.firstChild.textContent+': '+(i.tagName==='SELECT'?i.selectedOptions[0].text:i.value+' '+(l.querySelector('i')?.textContent||''))}).filter(Boolean);
+ const a=[...(last.txt||[]),...[...$('out').querySelectorAll('dl div')].map(d=>d.children[0].textContent+': '+d.children[1].firstChild.textContent)];
+ try{await navigator.clipboard.writeText([tabs.find(t=>t[0]===S.tab)[1+S.lang],...q,'',...a].join('\n'));$('msg').textContent=T('Copied. Paste it into WhatsApp or email.','कॉपी हो गया। WhatsApp या ईमेल में पेस्ट करें।')}catch{$('msg').textContent=T('Copy is blocked here. Take a screenshot instead.','यहां कॉपी बंद है। स्क्रीनशॉट ले लें।')}};
+const start=d=>{let o=d&&d.tab?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('vessel-shop'))}catch{}if(o&&tool[o.tab]){S={...structuredClone(DEF),...o};open=false}draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+start(hot?.data);hot?.ready?.(d=>{if(d?.tab)start(d)});
+}
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
